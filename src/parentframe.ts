@@ -211,10 +211,25 @@ function defer<Value>(): Deferred<Value> {
 // Names come from the platform, but a transport is pluggable, so what reaches
 // the game is bounded here.
 function clampPlayer(player: Player): Player {
-  return {
+  const clamped: Player = {
     id: player.id,
     name: player.name.slice(0, MAX_PLAYER_NAME_LENGTH),
   };
+  const { character } = player;
+  if (
+    character &&
+    typeof character.code === "string" &&
+    character.code.length <= MAX_CHARACTER_CODE_LENGTH &&
+    typeof character.modelUrl === "string" &&
+    typeof character.mugshotUrl === "string"
+  ) {
+    clamped.character = {
+      code: character.code,
+      modelUrl: character.modelUrl,
+      mugshotUrl: character.mugshotUrl,
+    };
+  }
+  return clamped;
 }
 
 function isSettingValue(value: unknown): value is SettingValue {

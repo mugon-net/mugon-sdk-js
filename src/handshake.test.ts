@@ -325,6 +325,38 @@ describe("player names", () => {
   });
 });
 
+describe("player characters", () => {
+  it("hands the game each player's character", async () => {
+    const harness = createHarness();
+    active = harness.parentframe;
+    const character = {
+      code: "MCabc",
+      modelUrl: "https://m/x.glb",
+      mugshotUrl: "https://m/x.webp",
+    };
+    harness.transport.connection.resolve({
+      self: { ...player("host-1", "Host"), character },
+    });
+    harness.launch();
+    const context = await harness.startGame().context;
+    const joined: (typeof character | undefined)[] = [];
+    context.on("playerConnected", (connected) =>
+      joined.push(connected.character),
+    );
+    harness.transport.handlers.onPlayerConnected({
+      ...player("p2", "Pat"),
+      character,
+    });
+    harness.transport.handlers.onPlayerConnected({
+      ...player("p3", "Sam"),
+      character: { code: "M".repeat(2000), modelUrl: "", mugshotUrl: "" },
+    });
+
+    expect(context.self.character).toEqual(character);
+    await vi.waitFor(() => expect(joined).toEqual([character, undefined]));
+  });
+});
+
 describe("byte progress", () => {
   it("reports the final byte count even when the last chunks arrive within the throttle window", async () => {
     const chunk = new Uint8Array(1000);

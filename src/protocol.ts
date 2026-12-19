@@ -21,7 +21,7 @@ export const MAX_CARRY_OVER_BYTES = 1024 * 1024;
 export type NetworkRole = "server" | "client";
 
 // The character a player picked on the platform. `code` is a mugon-characters
-// code (what `mugon-characters-bevy` renders from); the URLs serve the baked
+// code (what `mugon-sdk-characters-bevy` renders from); the URLs serve the baked
 // glTF (glb) and mugshot (webp) for games that don't use that library. They are
 // a snapshot taken when the player connected, and the default character's until
 // the player's own bake is done.
